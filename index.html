@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El Bingo del Brindis</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>🥂 El Bingo del Brindis</h1>
+  <p>Bingo musical de fin de año · 80, 90 y 2000</p>
+</header>
+<nav>
+  <button data-ir="dj">🎧 Ser DJ</button>
+  <button data-ir="cartones">🖨️ Cartones</button>
+  <button data-ir="virtual">📱 Probar solo</button>
+  <button data-ir="lista">🎵 Canciones</button>
+</nav>
+
+<main>
+<section id="inicio">
+  <ol>
+    <li><b>Cartones:</b> poné un código de fiesta, imprimí y repartí.</li>
+    <li><b>DJ:</b> en la tele o la compu, usá el <b>mismo código</b>. Cada tema suena 1 minuto, al azar.</li>
+    <li>Marcá la canción si la reconocés y está en tu cartón. Primero hay premio por <b>línea</b> y después <b>BINGO</b> con el cartón lleno.</li>
+  </ol>
+</section>
+
+<section id="dj" hidden>
+  <div id="djAjustes" class="fila">
+    <label>Código de fiesta <input id="djCodigo" maxlength="12"></label>
+    <label><input type="checkbox" id="djOcultar"> Solo audio (sin videoclip)</label>
+  </div>
+  <div id="djVideo"></div>
+  <div class="fila">
+    <button id="djPlay" class="grande">▶ Empezar</button>
+    <button id="djSig">⏭ Siguiente</button>
+    <button id="djRevelar">👀 ¿Cuál era?</button>
+    <button id="djNueva">🔄 Partida nueva</button>
+  </div>
+  <p id="djInfo" class="info"></p>
+  <details>
+    <summary>✅ Verificar un BINGO</summary>
+    <label>Número de cartón <input id="djNum" type="number" min="1" inputmode="numeric"></label>
+    <button id="djVerif">Verificar</button>
+    <div id="djResultado"></div>
+  </details>
+  <details><summary>📜 Ya sonaron (ojo: spoiler)</summary><ol id="djHistorial"></ol></details>
+</section>
+
+<section id="cartones" hidden>
+  <div class="fila">
+    <label>Código de fiesta <input id="cCodigo" maxlength="12"></label>
+    <label>Cantidad <input id="cCant" type="number" min="1" max="100" value="24"></label>
+    <button id="cImprimir" class="grande">🖨️ Imprimir / guardar PDF</button>
+  </div>
+  <p class="info">Salen 4 por hoja A4. El código tiene que ser el mismo que use el DJ.</p>
+  <div id="hojas"></div>
+</section>
+
+<section id="virtual" hidden>
+  <p class="info">Ganale a la Tía Marta, que se sabe todas: completá tu cartón antes. Tocá solo la canción que está sonando. Si le errás, quedás 5 segundos trabado.</p>
+  <div id="vVideo"></div>
+  <div class="fila">
+    <button id="vPlay" class="grande">▶ Jugar</button>
+    <button id="vNueva">🔄 Cartón nuevo</button>
+  </div>
+  <p id="vInfo" class="info"></p>
+  <div id="vCarton" class="carton"></div>
+</section>
+
+<section id="lista" hidden>
+  <p class="info">Abrir como lista en YouTube (temas enteros, sin corte al minuto):</p>
+  <div id="linksYT" class="fila"></div>
+  <div id="listado"></div>
+</section>
+</main>
+
+<div id="debug" hidden></div>
+<script src="canciones.js"></script>
+<script src="logica.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
