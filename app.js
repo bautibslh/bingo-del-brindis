@@ -78,7 +78,7 @@ guardar('codigo', codigo);
 
 // ---------- DJ ----------
 {
-  let dj = leer('dj');
+  let dj = leer('dj2');
   const nueva = () => ({ orden: mezclar(CANCIONES.map(c => c.id)), pos: -1 });
   if (!dj || dj.orden.length !== CANCIONES.length) dj = nueva();
   let estado = 'parado';
@@ -91,7 +91,7 @@ guardar('codigo', codigo);
     $('#djResultado').innerHTML = '';
     pintarDebug(actual());
   };
-  const poner = () => { estado = 'sonando'; guardar('dj', dj); rep.poner(actual()); pintar(); };
+  const poner = () => { estado = 'sonando'; guardar('dj2', dj); rep.poner(actual()); pintar(); };
   const siguiente = () => {
     if (dj.pos >= CANCIONES.length - 1) { estado = 'parado'; rep.parar(); pintar(); $('#djInfo').textContent = '🎆 ¡Sonaron todas!'; return; }
     dj.pos++; poner();
@@ -106,7 +106,7 @@ guardar('codigo', codigo);
   $('#djRevelar').onclick = () => { if (dj.pos >= 0) $('#djInfo').textContent = '👉 ' + nombre(actual()); };
   $('#djNueva').onclick = () => {
     if (dj.pos >= 0 && !confirm('¿Arrancar de cero? Se borra lo que ya sonó.')) return;
-    dj = nueva(); estado = 'parado'; rep.parar(); guardar('dj', dj); pintar();
+    dj = nueva(); estado = 'parado'; rep.parar(); guardar('dj2', dj); pintar();
   };
   $('#djOcultar').onchange = e => rep.ocultar(e.target.checked);
   $('#djVerif').onclick = () => {
@@ -123,13 +123,25 @@ guardar('codigo', codigo);
 }
 
 // ---------- Cartones ----------
+const TEMAS = [
+  { clase: 't-oro', icono: '🥂', lema: '¡Salud y feliz año!', sello: ['✦', '✧'] },
+  { clase: 't-noche', icono: '🎆', lema: 'Noche de fuegos', sello: ['★', '✺'] },
+  { clase: 't-fiesta', icono: '🎉', lema: '¡Que no pare la fiesta!', sello: ['●', '▲', '■'] },
+  { clase: 't-verano', icono: '🍉', lema: 'Año nuevo en la pileta', sello: ['☀', '〰'] },
+  { clase: 't-navidad', icono: '🎄', lema: 'Sobremesa con pan dulce', sello: ['❄', '✶'] },
+  { clase: 't-pena', icono: '🪗', lema: 'Peña hasta las doce', sello: ['◆', '❖'] },
+];
 {
   const pintar = () => {
     const n = Math.max(1, Math.min(100, Math.floor(+$('#cCant').value) || 1));
     const cartones = generarCartones(codigo, n, CANCIONES.length);
     let html = '';
-    for (let h = 0; h < n; h += 4) html += '<div class="hoja">' + cartones.slice(h, h + 4).map((c, k) =>
-      `<div class="imp"><h4>🥂 Bingo del Brindis · Cartón ${h + k + 1} · Fiesta ${esc(codigo)}</h4><div class="carton">${c.map(i => `<div>${celda(CANCIONES[i])}</div>`).join('')}</div></div>`).join('') + '</div>';
+    for (let h = 0; h < n; h += 4) html += '<div class="hoja">' + cartones.slice(h, h + 4).map((c, k) => {
+      const num = h + k + 1, t = TEMAS[(num - 1) % TEMAS.length];
+      return `<div class="imp ${t.clase}"><div class="titulo"><span>${t.icono}</span><h4>El Bingo del Brindis<small>${t.lema}</small></h4><b>N.º ${num}</b></div>
+        <div class="grilla">${c.map((i, j) => `<div><i>${t.sello[j % t.sello.length]}</i>${celda(CANCIONES[i])}</div>`).join('')}</div>
+        <p>Fiesta ${esc(codigo)} · Línea: 5 de una fila · Bingo: las 10</p></div>`;
+    }).join('') + '</div>';
     $('#hojas').innerHTML = html;
   };
   const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -154,12 +166,12 @@ guardar('codigo', codigo);
   const rep = crearReproductor($('#vVideo'), () => siguiente());
   const nuevo = () => {
     const [mio, tia] = generarCartones(Math.random(), 2, CANCIONES.length);
-    p = { mio, tia, orden: mezclar(CANCIONES.map(c => c.id)), pos: -1, marcadas: Array(16).fill(false), tiaM: 0, tiene: new Set(), estado: 'parado', linea: false };
+    p = { mio, tia, orden: mezclar(CANCIONES.map(c => c.id)), pos: -1, marcadas: Array(CASILLAS).fill(false), tiaM: 0, tiene: new Set(), estado: 'parado', linea: false };
     rep.parar(); pintar('Cuando quieras, dale a Jugar.');
   };
   const pintar = msg => {
     $('#vCarton').innerHTML = p.mio.map((i, k) => `<button data-k="${k}" class="${p.marcadas[k] ? 'marcada' : ''}">${celda(CANCIONES[i])}</button>`).join('');
-    const marcas = `Vos ${p.marcadas.filter(Boolean).length}/16 · Tía Marta ${p.tiaM}/16`;
+    const marcas = `Vos ${p.marcadas.filter(Boolean).length}/${CASILLAS} · Tía Marta ${p.tiaM}/${CASILLAS}`;
     $('#vInfo').textContent = msg ? `${msg}  (${marcas})` : marcas;
     $('#vPlay').textContent = p.estado === 'sonando' ? '⏭ Siguiente tema' : p.estado === 'pausa' ? '▶ Seguir' : '▶ Jugar';
     pintarDebug(p.pos >= 0 ? CANCIONES[p.orden[p.pos]] : null);
@@ -172,7 +184,7 @@ guardar('codigo', codigo);
   const siguiente = () => {
     if (p.estado === 'fin') return;
     tiaMarca();
-    if (p.tiaM === 16) return fin('👵 ¡La Tía Marta cantó BINGO! Perdiste.');
+    if (p.tiaM === CASILLAS) return fin('👵 ¡La Tía Marta cantó BINGO! Perdiste.');
     if (p.pos >= CANCIONES.length - 1) return fin('Se terminó la música: empate con sabor a sidra.');
     p.pos++; p.estado = 'sonando'; rep.poner(CANCIONES[p.orden[p.pos]]); pintar('🎶 Sonando…');
   };

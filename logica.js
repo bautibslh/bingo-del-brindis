@@ -1,5 +1,5 @@
 // Reglas puras (sin pantalla): se pueden probar con Node.
-const CASILLAS = 16;
+const CASILLAS = 10;
 function azar(texto) { // generador con semilla: el mismo código da siempre lo mismo
   let h = 2166136261;
   for (const c of String(texto)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -31,10 +31,8 @@ function generarCartones(codigo, cantidad, total) {
     return carton;
   });
 }
-function tieneLinea(marcadas) { // marcadas: 16 booleanos
-  const lineas = [];
-  for (let i = 0; i < 4; i++) lineas.push([0, 1, 2, 3].map(j => i * 4 + j), [0, 1, 2, 3].map(j => j * 4 + i));
-  lineas.push([0, 5, 10, 15], [3, 6, 9, 12]);
-  return lineas.some(l => l.every(i => marcadas[i]));
+// El cartón tiene 2 filas de 5: "línea" es completar una de las dos.
+function tieneLinea(marcadas) { // marcadas: 10 booleanos
+  return [0, 5].some(i => marcadas.slice(i, i + 5).every(Boolean));
 }
 if (typeof module !== 'undefined') module.exports = { CASILLAS, azar, mezclar, generarCartones, tieneLinea };
